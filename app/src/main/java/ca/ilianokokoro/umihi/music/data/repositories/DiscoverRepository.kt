@@ -42,7 +42,8 @@ class DiscoverRepository {
         params: String? = null,
     ): DiscoverPage {
         syncSession(settings)
-        return innerTube.home(params).toDiscoverPage()
+        // Pass null for params when no filter is selected to avoid HTTP 400
+        return innerTube.home(params?.takeIf { it.isNotBlank() }).toDiscoverPage()
     }
 
     suspend fun loadMore(
