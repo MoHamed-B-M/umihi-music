@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import ca.ilianokokoro.umihi.music.R
 import ca.ilianokokoro.umihi.music.ui.icons.home
+import ca.ilianokokoro.umihi.music.ui.icons.public
 import ca.ilianokokoro.umihi.music.ui.icons.search
 
 @Composable
@@ -55,6 +56,20 @@ fun BottomNavigationBar(
             },
             iconPosition = iconPosition,
             label = { Text(stringResource(R.string.home)) }
+        )
+        ShortNavigationBarItem(
+            selected = currentTab is DiscoverScreenKey,
+            onClick = {
+                onTabSelected(DiscoverScreenKey)
+            },
+            icon = {
+                Icon(
+                    public,
+                    contentDescription = null
+                )
+            },
+            iconPosition = iconPosition,
+            label = { Text(stringResource(R.string.discover)) }
         )
         ShortNavigationBarItem(
             selected = currentTab is SearchScreenKey,

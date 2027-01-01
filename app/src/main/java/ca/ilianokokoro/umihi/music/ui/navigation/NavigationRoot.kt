@@ -46,6 +46,7 @@ import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
 import ca.ilianokokoro.umihi.music.ui.components.miniplayer.ExpandablePlayer
 import ca.ilianokokoro.umihi.music.ui.navigation.viewmodels.SharedViewModel
 import ca.ilianokokoro.umihi.music.ui.screens.auth.AuthScreen
+import ca.ilianokokoro.umihi.music.ui.screens.discover.DiscoverScreen
 import ca.ilianokokoro.umihi.music.ui.screens.home.HomeScreen
 import ca.ilianokokoro.umihi.music.ui.screens.playlist.PlaylistScreen
 import ca.ilianokokoro.umihi.music.ui.screens.search.SearchScreen
@@ -144,6 +145,17 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
                                 openSettings = { backStack.add(SettingsScreenKey) },
                                 onLoginPressed = { backStack.add(AuthScreenKey) },
                                 miniPlayerBottomPadding = miniPlayerBottomPadding,
+                                application = app
+                            )
+                        }
+
+                        is DiscoverScreenKey -> NavEntry(key) {
+                            DiscoverScreen(
+                                onPlaylistPressed = { playlist ->
+                                    backStack.add(PlaylistScreenKey(playlistInfo = playlist))
+                                },
+                                openSettings = { backStack.add(SettingsScreenKey) },
+                                onLoginPressed = { backStack.add(AuthScreenKey) },
                                 application = app
                             )
                         }

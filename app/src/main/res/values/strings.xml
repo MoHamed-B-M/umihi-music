@@ -76,6 +76,7 @@
     <string name="jpg_extension" translatable="false">%1$s.jpg</string>
     <string name="beta_update_available">Beta Update Available</string>
     <string name="home">Home</string>
+    <string name="discover">Discover</string>
     <string name="search">Search</string>
     <string name="no_results">No Results</string>
     <string name="get_song_failed">Failed to get Song Information</string>

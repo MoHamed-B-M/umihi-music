@@ -10,6 +10,9 @@ import kotlinx.serialization.Serializable
 data object HomeScreenKey : NavKey
 
 @Serializable
+data object DiscoverScreenKey : NavKey
+
+@Serializable
 data object SearchScreenKey : NavKey
 
 @Serializable
@@ -34,6 +37,10 @@ fun rememberScreenUiConfig(current: NavKey): ScreenUiConfig {
         when (current) {
             HomeScreenKey -> ScreenUiConfig(
                 selectedTab = HomeScreenKey
+            )
+
+            DiscoverScreenKey -> ScreenUiConfig(
+                selectedTab = DiscoverScreenKey
             )
 
             SearchScreenKey -> ScreenUiConfig(
