@@ -51,6 +51,7 @@ import ca.ilianokokoro.umihi.music.ui.components.ScreenHeader
 import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.CacheSizeInputBottomSheet
 import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.DiagnosticsLogBottomSheet
 import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.HiddenPlaylistsBottomSheet
+import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.MiniPlayerCornerRadiusBottomSheet
 import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.ThemeSelectorBottomSheet
 import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.UpdateChannelBottomSheet
 import ca.ilianokokoro.umihi.music.ui.components.dialog.ConfirmDialog
@@ -64,6 +65,7 @@ import ca.ilianokokoro.umihi.music.ui.icons.delete
 import ca.ilianokokoro.umihi.music.ui.icons.discord
 import ca.ilianokokoro.umihi.music.ui.icons.folder
 import ca.ilianokokoro.umihi.music.ui.icons.github
+import ca.ilianokokoro.umihi.music.ui.icons.grid_view
 import ca.ilianokokoro.umihi.music.ui.icons.history
 import ca.ilianokokoro.umihi.music.ui.icons.image
 import ca.ilianokokoro.umihi.music.ui.icons.info
@@ -299,6 +301,18 @@ fun SettingsScreen(
                         )
                         SettingSpacer()
                         SettingsItem(
+                            title = stringResource(R.string.mini_player_corner_radius_title),
+                            subtitle = stringResource(
+                                R.string.mini_player_corner_radius_dp,
+                                screenState.settings.miniPlayerCornerRadius
+                            ),
+                            leadingIcon = grid_view,
+                            onClick = {
+                                settingsViewModel.updateShowMiniPlayerCornerRadiusSheet(true)
+                            }
+                        )
+                        SettingSpacer()
+                        SettingsItem(
                             title = stringResource(R.string.show_hidden_playlists_title),
                             subtitle = stringResource(R.string.show_hidden_playlists_description),
                             leadingIcon = visibility,
@@ -512,6 +526,17 @@ fun SettingsScreen(
                             },
                             onClose = {
                                 settingsViewModel.updateShowThemeSelectorSheet(false)
+                            }
+                        )
+                    } else if (uiState.showMiniPlayerCornerRadiusSheet) {
+                        MiniPlayerCornerRadiusBottomSheet(
+                            initialRadius = screenState.settings.miniPlayerCornerRadius,
+                            onConfirm = { radius ->
+                                settingsViewModel.updateSetting(
+                                    PreferenceKeys.MINI_PLAYER_CORNER_RADIUS,
+                                    radius
+                                )
+                                settingsViewModel.updateShowMiniPlayerCornerRadiusSheet(false)
                             }
                         )
                     } else if (uiState.showUpdateChannelSheet) {

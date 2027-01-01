@@ -126,6 +126,7 @@ class PlayerViewModel(application: Application) :
                         isLoggedIn = settings.cookies.isNotEmpty(),
                         themeMode = settings.themeMode,
                         dynamicPlayerTheme = settings.dynamicPlayerTheme,
+                        miniPlayerCornerRadius = settings.miniPlayerCornerRadius,
                     )
                 }
             }

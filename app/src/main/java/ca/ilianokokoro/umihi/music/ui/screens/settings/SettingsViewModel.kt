@@ -213,6 +213,10 @@ class SettingsViewModel(
         _uiState.update { it.copy(showThemeSelectorSheet = show) }
     }
 
+    fun updateShowMiniPlayerCornerRadiusSheet(show: Boolean) {
+        _uiState.update { it.copy(showMiniPlayerCornerRadiusSheet = show) }
+    }
+
     fun saveCacheSize(sizeMB: Int, cacheType: CacheType) {
         viewModelScope.launch {
             when (cacheType) {

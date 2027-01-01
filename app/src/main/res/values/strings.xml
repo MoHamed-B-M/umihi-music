@@ -194,6 +194,9 @@
     <string name="theme_system">Follow System</string>
     <string name="dynamic_player_theme_title">Dynamic Player Theme</string>
     <string name="dynamic_player_theme_description">Colors the player based on the current song\'s album cover</string>
+    <string name="mini_player_corner_radius_title">Mini Player Corner Radius</string>
+    <string name="mini_player_corner_radius_description">Adjust the roundness of the mini player corners</string>
+    <string name="mini_player_corner_radius_dp">%1$d dp</string>
     <string name="change_download_location">Change Download Location</string>
     <string name="current_location">Current location : %1$s</string>
     <string name="internal">Internal</string>

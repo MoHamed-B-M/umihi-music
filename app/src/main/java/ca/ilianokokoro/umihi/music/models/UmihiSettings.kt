@@ -23,6 +23,7 @@ data class UmihiSettings(
     val appVolume: Int,
     val themeMode: ThemeMode,
     val dynamicPlayerTheme: Boolean,
+    val miniPlayerCornerRadius: Int,
     val downloadLocation: Uri?,
     val playlistDisplay: PlaylistDisplay,
 ) {

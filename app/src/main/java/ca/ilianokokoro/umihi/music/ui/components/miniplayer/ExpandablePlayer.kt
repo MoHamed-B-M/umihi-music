@@ -70,7 +70,6 @@ private object ExpandablePlayerSpec {
     const val FULL_PLAYER_VISIBLE_FROM_PROGRESS = 0.2f
 
     val FLING_VELOCITY_THRESHOLD = 125.dp
-    val COLLAPSED_CORNER_RADIUS = 16.dp
     val EXPANDED_CORNER_RADIUS = 0.dp
     val COLLAPSED_OUTER_PADDING = 4.dp
     val CARD_ELEVATION = 4.dp
@@ -248,7 +247,7 @@ fun ExpandablePlayer(
                 progress
             )
             val cornerRadius = lerp(
-                ExpandablePlayerSpec.COLLAPSED_CORNER_RADIUS,
+                uiState.miniPlayerCornerRadius.dp,
                 ExpandablePlayerSpec.EXPANDED_CORNER_RADIUS,
                 progress
             )

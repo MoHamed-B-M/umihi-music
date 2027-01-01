@@ -1,0 +1,85 @@
+name: Build signed release APK
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - test-mini-player-radius
+  workflow_dispatch:
+    inputs:
+      beta:
+        description: "Build as beta"
+        required: true
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MAIN_PROJECT_MODULE: app
+  STORE_FILE: release-key.jks
+
+jobs:
+  build-signed-release-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set Up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: 21
+          cache: "gradle"
+
+      - name: Change wrapper permissions
+        run: chmod +x ./gradlew
+
+      - name: Set up Keystore
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > ${{ env.MAIN_PROJECT_MODULE }}/${{ env.STORE_FILE }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEY }}
+
+      - name: Create keystore.properties file
+        run: |
+          echo "storeFile=${{ env.STORE_FILE }}" > keystore.properties
+          echo "storePassword=${{ secrets.KEY_STORE_PASSWORD }}" >> keystore.properties
+          echo "keyAlias=${{ secrets.ALIAS }}" >> keystore.properties
+          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> keystore.properties
+
+      - name: Build signed release APKs
+        run: |
+          ./gradlew assembleRelease \
+            -Pbeta=${{ inputs.beta || 'true' }} \
+            -PgitHash=${{ github.sha }}
+
+      - name: Collect signed APKs
+        run: |
+          mkdir -p signed-apks
+          cp app/build/outputs/apk/standalone/release/UmihiMusic.apk \
+            signed-apks/UmihiMusic.apk
+          cp app/build/outputs/apk/store/release/UmihiMusic-store.apk \
+            signed-apks/UmihiMusic-store.apk
+
+      - name: Verify APK signatures
+        run: |
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --print-certs signed-apks/UmihiMusic.apk
+          "$APKSIGNER" verify --print-certs signed-apks/UmihiMusic-store.apk
+
+      - name: Upload signed APK artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: signed-release-apks
+          path: signed-apks/
+          overwrite: true
+          if-no-files-found: error

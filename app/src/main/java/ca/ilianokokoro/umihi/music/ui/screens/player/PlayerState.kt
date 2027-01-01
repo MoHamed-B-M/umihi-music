@@ -1,6 +1,7 @@
 package ca.ilianokokoro.umihi.music.ui.screens.player
 
 import androidx.compose.runtime.Immutable
+import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.models.Song
 import ca.ilianokokoro.umihi.music.models.enums.ThemeMode
 import ca.ilianokokoro.umihi.music.models.lyrics.Lyrics
@@ -23,6 +24,7 @@ data class PlayerState(
     val isLoggedIn: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicPlayerTheme: Boolean = true,
+    val miniPlayerCornerRadius: Int = Constants.Ui.MiniPlayer.DEFAULT_CORNER_RADIUS,
     val isLiked: Boolean = false,
     val isLiking: Boolean = false,
     val showVolumeDialog: Boolean = false,

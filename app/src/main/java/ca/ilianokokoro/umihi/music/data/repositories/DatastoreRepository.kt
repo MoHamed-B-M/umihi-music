@@ -23,6 +23,7 @@ import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.Prefere
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.DYNAMIC_PLAYER_THEME
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.EXOPLAYER_CACHE_SIZE
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.KEEP_SCREEN_ON
+import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.MINI_PLAYER_CORNER_RADIUS
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.OFFLINE_MODE
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.PLAYLIST_DISPLAY
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.SEND_PLAYBACK_DATA
@@ -60,6 +61,7 @@ class DatastoreRepository(private val context: Context) {
         val APP_VOLUME = intPreferencesKey(Constants.Datastore.APP_VOLUME_KEY)
         val THEME_MODE = stringPreferencesKey(Constants.Datastore.THEME_MODE_KEY)
         val DYNAMIC_PLAYER_THEME = booleanPreferencesKey(Constants.Datastore.DYNAMIC_PLAYER_THEME)
+        val MINI_PLAYER_CORNER_RADIUS = intPreferencesKey(Constants.Datastore.MINI_PLAYER_CORNER_RADIUS)
         val DOWNLOAD_LOCATION = stringPreferencesKey(Constants.Datastore.DOWNLOAD_LOCATION)
         val PLAYLIST_DISPLAY = stringPreferencesKey(Constants.Datastore.PLAYLIST_DISPLAY)
     }
@@ -93,6 +95,12 @@ class DatastoreRepository(private val context: Context) {
         val themeMode =
             it[THEME_MODE]?.let { modeStr -> ThemeMode.fromString(modeStr) } ?: ThemeMode.SYSTEM
         val dynamicPlayerTheme = it[DYNAMIC_PLAYER_THEME] ?: true
+        val miniPlayerCornerRadius =
+            (it[MINI_PLAYER_CORNER_RADIUS] ?: Constants.Ui.MiniPlayer.DEFAULT_CORNER_RADIUS)
+                .coerceIn(
+                    Constants.Ui.MiniPlayer.MIN_CORNER_RADIUS,
+                    Constants.Ui.MiniPlayer.MAX_CORNER_RADIUS
+                )
         val cookies = cookies.first()
         val dataSyncId = dataSyncId.first()
         val downloadLocation = it[DOWNLOAD_LOCATION]
@@ -118,6 +126,7 @@ class DatastoreRepository(private val context: Context) {
             appVolume = appVolume,
             themeMode = themeMode,
             dynamicPlayerTheme = dynamicPlayerTheme,
+            miniPlayerCornerRadius = miniPlayerCornerRadius,
             downloadLocation = downloadLocation,
             playlistDisplay = playlistDisplay,
         )

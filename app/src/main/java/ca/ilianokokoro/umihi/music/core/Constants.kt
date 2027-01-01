@@ -54,6 +54,10 @@ object Constants {
     object Ui {
         object MiniPlayer {
             val HEIGHT = 70.dp
+            const val DEFAULT_CORNER_RADIUS = 16
+            const val MIN_CORNER_RADIUS = 0
+            const val MAX_CORNER_RADIUS = 32
+            const val CORNER_RADIUS_STEP = 2
         }
 
         val SCROLLABLE_BOTTOM_PADDING = 300.dp
@@ -107,6 +111,7 @@ object Constants {
         const val APP_VOLUME_KEY = "app-volume"
         const val THEME_MODE_KEY = "theme-mode"
         const val DYNAMIC_PLAYER_THEME = "dynamic-player-theme"
+        const val MINI_PLAYER_CORNER_RADIUS = "mini-player-corner-radius"
         const val DOWNLOAD_LOCATION = "download-location"
         const val PLAYLIST_DISPLAY = "playlist-display"
     }
