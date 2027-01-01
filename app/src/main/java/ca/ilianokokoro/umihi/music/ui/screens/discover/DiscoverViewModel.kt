@@ -11,7 +11,6 @@ import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
 import ca.ilianokokoro.umihi.music.data.repositories.DiscoverRepository
 import ca.ilianokokoro.umihi.music.data.repositories.DownloadRepository
-import ca.ilianokokoro.umihi.music.extensions.printe
 import ca.ilianokokoro.umihi.music.models.Song
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
