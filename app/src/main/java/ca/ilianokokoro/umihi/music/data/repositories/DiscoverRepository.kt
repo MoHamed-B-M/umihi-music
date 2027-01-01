@@ -63,16 +63,13 @@ class DiscoverRepository {
         }
         val snapshot = innerTube.sessionSnapshot()
 
-        if (snapshot.cookie != rawCookie ||
-            snapshot.dataSyncId != dataSyncId ||
-            !snapshot.useLoginForBrowse
-        ) {
+        if (snapshot.cookie != rawCookie || snapshot.dataSyncId != dataSyncId) {
             innerTube.replaceSession(
                 cookie = rawCookie,
                 visitorData = snapshot.visitorData,
                 dataSyncId = dataSyncId,
                 authUser = "0",
-                useLoginForBrowse = true,
+                useLoginForBrowse = false,
                 delegatedSessionId = snapshot.delegatedSessionId,
             )
         }
