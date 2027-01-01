@@ -2,9 +2,11 @@ package ca.ilianokokoro.umihi.music.ui.screens.discover
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printe
 import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
 import ca.ilianokokoro.umihi.music.data.repositories.DiscoverRepository
@@ -168,13 +170,15 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun deleteSongDownload(song: Song) {
-        if (song.downloaded) downloadRepository.deleteSongDownload(song)
+        if (!song.downloaded) return
+        viewModelScope.launch {
+            downloadRepository.deleteSong(song)
+        }
     }
 
     companion object {
-        val Factory = viewModelFactory {
+        fun Factory(application: Application): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val application = this[AndroidViewModel.APPLICATION_KEY] as Application
                 DiscoverViewModel(application)
             }
         }

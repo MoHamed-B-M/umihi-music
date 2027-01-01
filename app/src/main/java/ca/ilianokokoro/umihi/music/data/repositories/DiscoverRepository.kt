@@ -42,7 +42,7 @@ class DiscoverRepository {
         params: String? = null,
     ): DiscoverPage {
         syncSession(settings)
-        return home(innerTube, params).toDiscoverPage()
+        return innerTube.home(params).toDiscoverPage()
     }
 
     suspend fun loadMore(
@@ -50,7 +50,7 @@ class DiscoverRepository {
         continuation: PageContinuation,
     ): DiscoverPage {
         syncSession(settings)
-        return moreSections(innerTube, continuation).toDiscoverPage()
+        return innerTube.moreSections(continuation).toDiscoverPage()
     }
 
     private fun syncSession(settings: UmihiSettings) {
@@ -95,12 +95,12 @@ class DiscoverRepository {
 
         return when {
             songs.isNotEmpty() -> DiscoverSection.Songs(
-                title = title,
+                title = title.orEmpty(),
                 songs = songs.map { it.toSong() },
             )
 
             playlists.isNotEmpty() -> DiscoverSection.Playlists(
-                title = title,
+                title = title.orEmpty(),
                 playlists = playlists,
             )
 
@@ -110,15 +110,15 @@ class DiscoverRepository {
 
     private fun YTItem.toPlaylistInfoOrNull(): PlaylistInfo? = when (this) {
         is PlaylistItem -> PlaylistInfo(
-            id = playlistId.ifBlank { id },
+            id = playlistId.ifBlank { id }.orEmpty(),
             title = title,
-            coverHref = thumbnail,
+            coverHref = thumbnail.orEmpty(),
         )
 
         is AlbumItem -> PlaylistInfo(
-            id = playlistId.ifBlank { id },
+            id = (playlistId ?: id).orEmpty(),
             title = title,
-            coverHref = thumbnail,
+            coverHref = thumbnail.orEmpty(),
         )
 
         else -> null
@@ -129,7 +129,7 @@ class DiscoverRepository {
         title = title,
         artists = artists.joinToString(", ") { it.name },
         duration = (durationSeconds ?: 0).toTimeString(),
-        thumbnailHref = thumbnail,
+        thumbnailHref = thumbnail.orEmpty(),
         isExplicit = explicit,
         isAvailable = true,
     )

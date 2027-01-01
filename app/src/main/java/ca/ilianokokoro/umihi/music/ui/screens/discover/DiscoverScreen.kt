@@ -65,7 +65,7 @@ fun DiscoverScreen(
     onLoginPressed: () -> Unit,
     openSettings: () -> Unit,
     discoverViewModel: DiscoverViewModel = viewModel(
-        factory = DiscoverViewModel.Factory
+        factory = DiscoverViewModel.Factory(application)
     ),
 ) {
     val uiState = discoverViewModel.uiState.collectAsStateWithLifecycle().value
@@ -147,6 +147,7 @@ fun DiscoverScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DiscoverFeed(
     paddingValues: PaddingValues,
