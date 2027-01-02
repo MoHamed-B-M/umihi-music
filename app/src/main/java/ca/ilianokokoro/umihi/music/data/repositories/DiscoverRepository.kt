@@ -17,7 +17,7 @@ import com.metrolist.innertubex.pages.PlaylistItem
 import com.metrolist.innertubex.pages.Section
 import com.metrolist.innertubex.pages.SongItem
 import com.metrolist.innertubex.pages.YTItem
-import com.metrolist.innertubex.pages.home
+import com.metrolist.innertubex.pages.browsePage
 import com.metrolist.innertubex.pages.moreSections
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -41,38 +41,49 @@ class DiscoverRepository {
         settings: UmihiSettings,
         params: String? = null,
     ): DiscoverPage {
-        syncSession(settings)
-        // Pass null for params when no filter is selected to avoid HTTP 400
-        return innerTube.home(params?.takeIf { it.isNotBlank() }).toDiscoverPage()
+        val loggedIn = syncSession(settings)
+        return innerTube.browsePage(
+            browseId = "FEmusic_home",
+            params = params?.takeIf { it.isNotBlank() },
+            setLogin = loggedIn,
+        ).toDiscoverPage()
     }
 
     suspend fun loadMore(
         settings: UmihiSettings,
         continuation: PageContinuation,
     ): DiscoverPage {
-        syncSession(settings)
-        return innerTube.moreSections(continuation).toDiscoverPage()
+        val loggedIn = syncSession(settings)
+        return innerTube.moreSections(
+            continuation = continuation,
+            setLogin = loggedIn,
+        ).toDiscoverPage()
     }
 
-    private fun syncSession(settings: UmihiSettings) {
+    private fun syncSession(settings: UmihiSettings): Boolean {
         val rawCookie = settings.cookies.takeIf { !it.isEmpty() }?.toRawCookie()
-        val dataSyncId = if (rawCookie != null) {
+        val loggedIn = rawCookie != null
+        val dataSyncId = if (loggedIn) {
             settings.dataSyncId?.takeIf { it.isNotBlank() }
         } else {
             null
         }
         val snapshot = innerTube.sessionSnapshot()
 
-        if (snapshot.cookie != rawCookie || snapshot.dataSyncId != dataSyncId) {
+        if (snapshot.cookie != rawCookie ||
+            snapshot.dataSyncId != dataSyncId ||
+            snapshot.useLoginForBrowse != loggedIn
+        ) {
             innerTube.replaceSession(
                 cookie = rawCookie,
                 visitorData = snapshot.visitorData,
                 dataSyncId = dataSyncId,
                 authUser = "0",
-                useLoginForBrowse = false,
+                useLoginForBrowse = loggedIn,
                 delegatedSessionId = snapshot.delegatedSessionId,
             )
         }
+        return loggedIn
     }
 
     private fun BrowsePage.toDiscoverPage(): DiscoverPage = DiscoverPage(
