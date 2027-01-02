@@ -21,11 +21,34 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 
 object YoutubeApiClient {
-    suspend fun browse(browseId: String, settings: UmihiSettings, fields: String? = null): String {
-        return requestWithContext(
+    suspend fun browse(
+        browseId: String,
+        settings: UmihiSettings,
+        fields: String? = null,
+        params: String? = null,
+    ): String {
+        if (params.isNullOrBlank()) {
+            return requestWithContext(
+                url = Constants.YoutubeApi.Browse.URL,
+                idName = "browseId",
+                id = browseId,
+                settings = settings,
+                fields = fields,
+            )
+        }
+
+        val body = buildJsonObject {
+            YoutubeAuthHelper.buildContextBody(
+                idName = "browseId",
+                id = browseId,
+                settings = settings,
+            ).forEach { (key, value) -> put(key, value) }
+            put("params", params)
+        }
+
+        return requestWithBody(
             url = Constants.YoutubeApi.Browse.URL,
-            idName = "browseId",
-            id = browseId,
+            body = body,
             settings = settings,
             fields = fields,
         )
