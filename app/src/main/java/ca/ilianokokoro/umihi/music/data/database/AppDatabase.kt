@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 @Database(
     entities = [Song::class, PlaylistInfo::class, PlaylistSongCrossRef::class, Version::class],
     version = Constants.Database.VERSION,
-    exportSchema = true
+    exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun songRepository(): LocalSongDataSource
