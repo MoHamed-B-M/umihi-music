@@ -230,10 +230,10 @@ fun DiscoverBigCoverCarousel(
         val item = items[index]
         val onClick: () -> Unit = when (item) {
             is ca.ilianokokoro.umihi.music.ui.screens.discover.DiscoverItem.SongItem ->
-                { onSongClick(item.song, index) }
+                ({ onSongClick(item.song, index) })
 
             is ca.ilianokokoro.umihi.music.ui.screens.discover.DiscoverItem.PlaylistItem ->
-                { onPlaylistClick(item.playlist) }
+                ({ onPlaylistClick(item.playlist) })
         }
         DiscoverGridCard(
             item = item,
@@ -263,10 +263,10 @@ fun DiscoverBigCoverGrid(
                     val index = items.indexOf(item)
                     val onClick: () -> Unit = when (item) {
                         is ca.ilianokokoro.umihi.music.ui.screens.discover.DiscoverItem.SongItem ->
-                            { onSongClick(item.song, index) }
+                            ({ onSongClick(item.song, index) })
 
                         is ca.ilianokokoro.umihi.music.ui.screens.discover.DiscoverItem.PlaylistItem ->
-                            { onPlaylistClick(item.playlist) }
+                            ({ onPlaylistClick(item.playlist) })
                     }
                     DiscoverGridCard(
                         item = item,
