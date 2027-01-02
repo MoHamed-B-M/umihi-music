@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -21,7 +19,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -50,12 +47,19 @@ import ca.ilianokokoro.umihi.music.ui.components.LoadingAnimation
 import ca.ilianokokoro.umihi.music.ui.components.LoginBanner
 import ca.ilianokokoro.umihi.music.ui.components.ScreenHeader
 import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.addtoplaylist.AddToPlaylistBottomSheet
+import ca.ilianokokoro.umihi.music.ui.components.discover.DiscoverBigCoverCarousel
+import ca.ilianokokoro.umihi.music.ui.components.discover.DiscoverBigCoverGrid
+import ca.ilianokokoro.umihi.music.ui.components.discover.DiscoverSectionHeader
+import ca.ilianokokoro.umihi.music.ui.components.discover.DiscoverSongGrid
 import ca.ilianokokoro.umihi.music.ui.components.materialu.MaterialUButton
 import ca.ilianokokoro.umihi.music.ui.components.materialu.MaterialUButtonSize
 import ca.ilianokokoro.umihi.music.ui.components.materialu.MaterialUButtonVariant
-import ca.ilianokokoro.umihi.music.ui.components.playlist.PlaylistCard
 import ca.ilianokokoro.umihi.music.ui.components.song.SongListItem
 import ca.ilianokokoro.umihi.music.ui.icons.settings
+import ca.ilianokokoro.umihi.music.ui.screens.discover.DiscoverSectionStyle.BIG_COVER_CAROUSEL
+import ca.ilianokokoro.umihi.music.ui.screens.discover.DiscoverSectionStyle.BIG_COVER_GRID
+import ca.ilianokokoro.umihi.music.ui.screens.discover.DiscoverSectionStyle.SONG_GRID
+import ca.ilianokokoro.umihi.music.ui.screens.discover.DiscoverSectionStyle.SONG_LIST
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -130,6 +134,7 @@ fun DiscoverScreen(
                     downloadSong = discoverViewModel::downloadSong,
                     deleteSongDownload = discoverViewModel::deleteSongDownload,
                     playSongs = discoverViewModel::playSongs,
+                    shuffleSongs = discoverViewModel::shuffleSongs,
                     playNext = discoverViewModel::playNext,
                     addToQueue = discoverViewModel::addToQueue,
                     startMix = discoverViewModel::startMix,
@@ -162,6 +167,7 @@ private fun DiscoverFeed(
     downloadSong: (Song) -> Unit,
     deleteSongDownload: (Song) -> Unit,
     playSongs: (List<Song>, Int) -> Unit,
+    shuffleSongs: (List<Song>) -> Unit,
     playNext: (Song) -> Unit,
     addToQueue: (Song) -> Unit,
     startMix: (Song) -> Unit,
@@ -221,57 +227,71 @@ private fun DiscoverFeed(
             }
 
             uiState.sections.forEachIndexed { sectionIndex, section ->
-                item(key = "header_$sectionIndex") {
-                    Text(
-                        text = section.title,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(start = 8.dp, top = 8.dp)
+                val headerActions = section.songs.isNotEmpty()
+
+                item(key = "header_${section.key}") {
+                    DiscoverSectionHeader(
+                        title = section.title,
+                        onPlayAll = if (headerActions) {
+                            { playSongs(section.songs, 0) }
+                        } else {
+                            null
+                        },
+                        onShuffle = if (section.songs.size > 1) {
+                            { shuffleSongs(section.songs) }
+                        } else {
+                            null
+                        },
                     )
                 }
 
-                when (section) {
-                    is DiscoverSection.Songs -> {
-                        itemsIndexed(
-                            items = section.songs,
-                            key = { index, song -> "song_${sectionIndex}_${index}_${song.entryKey}" }
-                        ) { index, song ->
-                            SongListItem(
-                                song = song,
-                                isCurrentSong = song.youtubeId == currentSongId,
-                                onPress = { playSongs(section.songs, index) },
-                                playNext = { playNext(song) },
-                                addToQueue = { addToQueue(song) },
-                                download = { downloadSong(song) },
-                                deleteDownload = { deleteSongDownload(song) },
-                                addToPlaylist = if (uiState.isLoggedIn) {
-                                    { onAddToPlaylist(song) }
-                                } else {
-                                    null
-                                },
-                                startMix = { startMix(song) }
-                            )
-                        }
+                when (section.style) {
+                    SONG_GRID -> item(key = "song_grid_${section.key}") {
+                        DiscoverSongGrid(
+                            songs = section.songs,
+                            onSongClick = { song, index -> playSongs(section.songs, index) },
+                        )
                     }
 
-                    is DiscoverSection.Playlists -> {
-                        item(key = "playlists_$sectionIndex") {
-                            LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                contentPadding = PaddingValues(horizontal = 8.dp)
-                            ) {
-                                itemsIndexed(
-                                    items = section.playlists,
-                                    key = { index, _ -> "playlist_${sectionIndex}_$index" }
-                                ) { _, playlist ->
-                                    PlaylistCard(
-                                        playlistInfo = playlist,
-                                        onClicked = { onPlaylistPressed(playlist) },
-                                        modifier = Modifier.width(160.dp)
-                                    )
-                                }
-                            }
-                        }
+                    BIG_COVER_CAROUSEL -> item(key = "carousel_${section.key}") {
+                        DiscoverBigCoverCarousel(
+                            items = section.items,
+                            onSongClick = { song, _ ->
+                                playSongs(section.songs, section.songs.indexOf(song).coerceAtLeast(0))
+                            },
+                            onPlaylistClick = onPlaylistPressed,
+                        )
+                    }
+
+                    BIG_COVER_GRID -> item(key = "big_grid_${section.key}") {
+                        DiscoverBigCoverGrid(
+                            items = section.items,
+                            onSongClick = { song, _ ->
+                                playSongs(section.songs, section.songs.indexOf(song).coerceAtLeast(0))
+                            },
+                            onPlaylistClick = onPlaylistPressed,
+                        )
+                    }
+
+                    SONG_LIST -> itemsIndexed(
+                        items = section.songs,
+                        key = { index, song -> "song_${section.key}_${index}_${song.entryKey}" }
+                    ) { index, song ->
+                        SongListItem(
+                            song = song,
+                            isCurrentSong = song.youtubeId == currentSongId,
+                            onPress = { playSongs(section.songs, index) },
+                            playNext = { playNext(song) },
+                            addToQueue = { addToQueue(song) },
+                            download = { downloadSong(song) },
+                            deleteDownload = { deleteSongDownload(song) },
+                            addToPlaylist = if (uiState.isLoggedIn) {
+                                { onAddToPlaylist(song) }
+                            } else {
+                                null
+                            },
+                            startMix = { startMix(song) }
+                        )
                     }
                 }
             }

@@ -154,6 +154,12 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
         )
     }
 
+    fun shuffleSongs(songs: List<Song>) {
+        if (songs.isEmpty()) return
+        PlayerManager.requestPlayerOpen()
+        PlayerManager.playQueue(mediaItems = songs.shuffled().map { it.mediaItem })
+    }
+
     fun playNext(song: Song) = PlayerManager.addNext(song)
     fun addToQueue(song: Song) = PlayerManager.addToQueue(song)
     fun startMix(song: Song) {
