@@ -48,7 +48,7 @@ class DiscoverRepository {
         DiscoverPageParser.parseBrowsePage(Json.parseToJsonElement(response).jsonObject)
 
     private fun BrowsePage.toDiscoverPage(): DiscoverPage = DiscoverPage(
-        chips = chips.map { it.toDiscoverChip() },
+        chips = chips.map { it.toDiscoverChip() }.distinctBy { it.id },
         sections = this.sections.mapNotNull { it.toDiscoverSection() },
         continuation = continuation,
     )

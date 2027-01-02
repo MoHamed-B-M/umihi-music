@@ -204,7 +204,7 @@ private fun DiscoverFeed(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp)
                     ) {
-                        items(items = uiState.chips, key = { it.id }) { chip ->
+                        itemsIndexed(items = uiState.chips, key = { index, _ -> "chip_$index" }) { _, chip ->
                             MaterialUButton(
                                 text = chip.title,
                                 size = MaterialUButtonSize.ExtraSmall,
@@ -220,8 +220,8 @@ private fun DiscoverFeed(
                 }
             }
 
-            uiState.sections.forEach { section ->
-                item(key = "header_${section.title}") {
+            uiState.sections.forEachIndexed { sectionIndex, section ->
+                item(key = "header_$sectionIndex") {
                     Text(
                         text = section.title,
                         style = MaterialTheme.typography.titleLarge,
@@ -234,7 +234,7 @@ private fun DiscoverFeed(
                     is DiscoverSection.Songs -> {
                         itemsIndexed(
                             items = section.songs,
-                            key = { _, song -> song.entryKey }
+                            key = { index, song -> "song_${sectionIndex}_${index}_${song.entryKey}" }
                         ) { index, song ->
                             SongListItem(
                                 song = song,
@@ -255,15 +255,15 @@ private fun DiscoverFeed(
                     }
 
                     is DiscoverSection.Playlists -> {
-                        item(key = "playlists_${section.title}") {
+                        item(key = "playlists_$sectionIndex") {
                             LazyRow(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 contentPadding = PaddingValues(horizontal = 8.dp)
                             ) {
-                                items(
+                                itemsIndexed(
                                     items = section.playlists,
-                                    key = { it.id }
-                                ) { playlist ->
+                                    key = { index, _ -> "playlist_${sectionIndex}_$index" }
+                                ) { _, playlist ->
                                     PlaylistCard(
                                         playlistInfo = playlist,
                                         onClicked = { onPlaylistPressed(playlist) },
